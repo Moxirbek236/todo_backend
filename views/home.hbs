@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        .completed {
+            width: 90%;
+            font-size: 40px;
+            list-style-type: disc !important;
+        }
+
+        .list {
+            list-style-type: circle;
+            width: 90%;
+            font-size: 40px;
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <form action="/create-todo" method="post">
+        <label>Title: </label>
+        <input type="text" name="text" id="text">
+        <input type="submit" value="kiritish">
+    </form>
+
+    <ul class="todos">
+        {{#each todos}}
+        <li contenteditable="true" data-id="{{this.id}}" class="list {{#if this.completed}}completed{{/if}}">
+            {{this.text}}
+        </li>
+        <button onclick="deleteTodo({{this.id}})">Delete</button>
+        {{/each}}
+    </ul>
+
+    <script>
+        const todos = document.querySelectorAll(".todos li");
+
+        todos.forEach(todo => {
+
+            todo.addEventListener("click", async () => {
+                todo.classList.toggle("completed");
+
+                const id = todo.dataset.id;
+                const completed = todo.classList.contains("completed");
+
+                await fetch(`/update-todo/${id}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ completed })
+                });
+            });
+
+            todo.addEventListener("keydown", async (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+
+                    const id = todo.dataset.id;
+                    const text = todo.innerText.trim();
+                    const completed = todo.classList.contains("completed");
+
+                    await fetch(`/update-todo/${id}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text, completed })
+                    });
+
+                    todo.blur();
+                }
+            });
+
+        });
+
+        const deleteTodo = async (id) => {
+            await fetch(`/delete-todo/${id}`, {
+                method: "POST"
+            });
+            location.reload();
+        }
+    </script>
+
+</body>
+
+</html>
